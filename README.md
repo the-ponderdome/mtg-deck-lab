@@ -106,4 +106,4 @@ Headings use [Cinzel](https://github.com/NDISCOVER/Cinzel) by Natanael Gama, und
 
 ## Public link
 
-Anyone can use the site at https://nigabyte.tail201782.ts.net:10000 (Tailscale Funnel to the `mtg-deck-lab-web` service on 100.112.58.1:8768). It works while the PC is on. Turn it off with `tailscale funnel --https=10000 off`; check it with `tailscale funnel status`.
+Anyone can use the site at https://ponderdome.tail201782.ts.net:10000 (Tailscale Funnel to the `mtg-deck-lab-web` service on 100.112.58.1:8768). It works while the PC is on. Turn it off with `tailscale funnel --https=10000 off`; check it with `tailscale funnel status`.
