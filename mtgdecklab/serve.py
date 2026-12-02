@@ -12,7 +12,7 @@ def main() -> int:
     app = create_app()
     if not config.db_path().exists():
         print(f"No card database at {config.db_path()}. Run `uv run mtg-refresh` first.", file=sys.stderr)
-    print(f"MTG Deck Lab on http://{config.host()}:{config.port()}")
+    print(f"Let Me Check That Deck on http://{config.host()}:{config.port()}")
     serve(app, host=config.host(), port=config.port(), threads=8)
     return 0
 

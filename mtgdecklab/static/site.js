@@ -1,4 +1,4 @@
-// MTG Deck Lab: a little plain JavaScript on top of server-rendered pages.
+// Let Me Check That Deck: a little plain JavaScript on top of server-rendered pages.
 (function () {
   "use strict";
 
