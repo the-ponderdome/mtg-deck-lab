@@ -1,0 +1,22 @@
+{% if q.page == 1 %}
+<p class="count">
+  {% if result.fuzzy and result.cards %}No exact match. Close names:
+  {% elif result.fuzzy %}No cards found.
+  {% elif q.empty %}{{ "{:,}".format(result.total) }} cards, most played first.
+  {% else %}{{ "{:,}".format(result.total) }} card{{ '' if result.total == 1 else 's' }}{% endif %}
+</p>
+{% endif %}
+<div class="grid{% if q.page > 1 %} more-page{% endif %}">
+{% for card in result.cards %}
+  <a class="tile" href="/card/{{ card.oracle_id }}" title="{{ card.name }}">
+    {% if card.image_normal %}
+    <img src="{{ card.image_normal }}" alt="{{ card.name }}" loading="lazy" width="488" height="680">
+    {% else %}
+    <span class="noimg">{{ card.name }}</span>
+    {% endif %}
+  </a>
+{% endfor %}
+</div>
+{% if result.has_more %}
+<button class="more" data-more="{{ more_url }}">Show more</button>
+{% endif %}

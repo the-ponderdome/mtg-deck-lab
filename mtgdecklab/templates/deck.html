@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Deck check · MTG Deck Lab{% endblock %}
+{% block body %}
+<form id="deckform" class="deckform" action="/deck" method="post">
+  <fieldset class="formats">
+    <legend>Format</legend>
+    {% for key, label in DECK_FORMATS.items() %}
+    <label class="pill"><input type="radio" name="format" value="{{ key }}" {{ 'checked' if fmt == key }}><span>{{ label }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <label class="cmd-field" data-commander-only>Commander
+    <input type="text" name="commander" value="{{ commander }}" list="cmd-names" autocomplete="off" spellcheck="false"
+           placeholder="Optional: type a name, or use a “Commander” line in the list">
+    <datalist id="cmd-names"></datalist>
+  </label>
+  <label class="decklist">Deck list
+    <textarea name="deck" rows="14" spellcheck="false" autocapitalize="off"
+              placeholder="Paste a deck, one card per line:&#10;1 Sol Ring&#10;4 Lightning Bolt (2X2) 117&#10;&#10;Arena and Moxfield exports work too.">{{ text }}</textarea>
+  </label>
+  <div class="actions">
+    <button type="submit">Check deck</button>
+    <button type="button" class="ghost" id="clear-deck">Clear</button>
+  </div>
+</form>
+
+{% if report %}
+{% set deck = report.deck %}
+<section class="report" id="report">
+  <p class="summary">
+    <span>{{ DECK_FORMATS[deck.format] }}</span>
+    <span>{{ deck.deck_size }} cards</span>
+    <span>{{ report.lands.lands }} lands</span>
+    <span>Avg. mana value {{ "%.2f" | format(report.curve.average) }}</span>
+    {% if report.price %}<span>About ${{ "{:,.0f}".format(report.price) }}</span>{% endif %}
+  </p>
+
+  {% if report.commander_choices %}
+  <div class="box pick">
+    <h2>Which card is your commander?</h2>
+    <p>
+    {% for name in report.commander_choices %}
+      <button type="button" class="pick-cmd" data-name="{{ name }}">{{ name }}</button>
+    {% endfor %}
+    </p>
+  </div>
+  {% endif %}
+
+  {% if deck.unknown %}
+  <div class="box bad">
+    <h2>Not found</h2>
+    <ul class="unknown">
+    {% for u in deck.unknown %}
+      <li><b>{{ u.name }}</b>{% if u.count > 1 %} ×{{ u.count }}{% endif %}
+        {% if u.suggestions %}<span class="dym">Did you mean
+          {% for s in u.suggestions %}<button type="button" class="fix" data-from="{{ u.name }}" data-to="{{ s }}" data-section="{{ u.section }}">{{ s }}</button>{% endfor %}
+        </span>{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% set problems = report.issues | rejectattr('key', 'equalto', 'unknown') | list %}
+  <div class="box issues">
+    <h2>Checks</h2>
+    {% if not report.errors %}<p class="ok">No rule problems found for {{ DECK_FORMATS[deck.format] }}.</p>{% endif %}
+    <ul>
+    {% for issue in problems %}
+      <li class="{{ issue.level }}">
+        <span class="mark"></span>
+        <div><b>{{ issue.title }}</b>
+        {% if issue.detail %}<span class="detail">{{ issue.detail }}</span>{% endif %}
+        {% if issue.cards %}<span class="names">{{ issue.cards | join(', ') }}</span>{% endif %}</div>
+      </li>
+    {% endfor %}
+    </ul>
+  </div>
+
+  <div class="panels">
+    <div class="box">
+      <h2>Mana curve</h2>
+      <div class="curve">
+        {% for mv, n in report.curve.buckets.items() %}
+        <div class="bar"><span class="n">{{ n or '' }}</span><i style="height: {{ (100 * n / report.curve.max) | round | int }}%"></i><span class="mv">{{ mv }}</span></div>
+        {% endfor %}
+      </div>
+      <p class="small">Spells only, lands left out.</p>
+    </div>
+
+    <div class="box">
+      <h2>Colors</h2>
+      {% if report.colors %}
+      <table class="colors">
+        <tr><th></th><th>Mana symbols</th><th>Land sources</th></tr>
+        {% for row in report.colors %}
+        <tr>
+          <td><img class="sym" src="https://svgs.scryfall.io/card-symbols/{{ row.color }}.svg" alt="{{ row.name }}"></td>
+          <td>{% if row.color != 'C' %}<span class="meter c{{ row.color }}"><i style="width: {{ (100 * row.pip_share) | round | int }}%"></i></span> {{ row.pips }}{% else %}–{% endif %}</td>
+          <td>{% if row.color != 'C' %}<span class="meter c{{ row.color }}"><i style="width: {{ (100 * row.source_share) | round | int }}%"></i></span>{% endif %} {{ row.sources }}
+            {% if row.other_sources %}<span class="small">+{{ row.other_sources }} other</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      <p class="small">Land sources count each land once per color it makes. “Other” is ramp that makes that color.</p>
+      {% else %}<p>No colored mana.</p>{% endif %}
+    </div>
+
+    <div class="box">
+      <h2>Lands</h2>
+      {% set lo, hi = report.lands.range %}
+      <p class="big {{ 'okay' if lo <= report.lands.lands <= hi else 'off' }}">{{ report.lands.lands }}</p>
+      <p>Most {{ DECK_FORMATS[deck.format] }} decks play {{ lo }}–{{ hi }}.</p>
+      {% if report.lands.mdfc %}<p class="small">Plus {{ report.lands.mdfc }} spell{{ '' if report.lands.mdfc == 1 else 's' }} that can be played as a land.</p>{% endif %}
+    </div>
+
+    <div class="box">
+      <h2>Roles</h2>
+      <ul class="roles">
+      {% for row in report.roles %}
+        <li>
+          <details>
+            <summary><span>{{ row.label }}</span><b class="{{ 'low' if row.target and row.count < row.target }}">{{ row.count }}</b>{% if row.target %}<span class="small">aim {{ row.target }}+</span>{% endif %}</summary>
+            <p class="small">{{ row.cards | join(', ') or 'None' }}</p>
+          </details>
+        </li>
+      {% endfor %}
+      </ul>
+      <p class="small">Spells only, from Scryfall's community card tags. Tap a row to see the cards.</p>
+    </div>
+  </div>
+
+  {% for label, cards in report.groups %}
+  <h2 class="group">{{ label }} <span>{{ cards | sum(attribute='count') }}</span></h2>
+  <div class="grid deck">
+    {% for dc in cards %}
+    <a class="tile" href="/card/{{ dc.card.oracle_id }}" title="{{ dc.card.name }}">
+      {% if dc.card.image_normal %}<img src="{{ dc.card.image_normal }}" alt="{{ dc.card.name }}" loading="lazy" width="488" height="680">
+      {% else %}<span class="noimg">{{ dc.card.name }}</span>{% endif %}
+      {% if dc.count > 1 %}<span class="qty">{{ dc.count }}×</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

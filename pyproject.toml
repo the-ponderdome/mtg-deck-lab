@@ -1,0 +1,27 @@
+[project]
+name = "mtg-deck-lab"
+version = "0.1.0"
+description = "Search Magic: The Gathering cards and check decks."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.0",
+    "waitress>=3.0",
+]
+
+[project.scripts]
+mtg-refresh = "mtgdecklab.refresh:main"
+mtg-deck-lab = "mtgdecklab.serve:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mtgdecklab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

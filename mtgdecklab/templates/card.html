@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ card.name }} · MTG Deck Lab{% endblock %}
+{% macro stats(f) -%}
+  {% if f.power is not none and f.toughness is not none %}<p class="pt">{{ f.power }}/{{ f.toughness }}</p>{% endif %}
+  {% if f.loyalty %}<p class="pt">Loyalty {{ f.loyalty }}</p>{% endif %}
+  {% if f.defense %}<p class="pt">Defense {{ f.defense }}</p>{% endif %}
+{%- endmacro %}
+{% block body %}
+{% set face_images = card.faces | selectattr('image_normal') | list %}
+<article class="card-page">
+  <div class="pics{% if face_images | length > 1 %} two{% endif %}">
+    {% if face_images | length > 1 %}
+      {% for f in face_images %}
+      <a href="{{ f.image_large or f.image_normal }}"><img src="{{ f.image_normal }}" alt="{{ f.name }}" width="488" height="680"></a>
+      {% endfor %}
+    {% elif card.image_normal %}
+      <a href="{{ card.image_large or card.image_normal }}"><img src="{{ card.image_normal }}" alt="{{ card.name }}" width="488" height="680"></a>
+    {% endif %}
+  </div>
+  <div class="facts">
+    {% if card.faces %}
+      {% for f in card.faces %}
+      <section class="face">
+        <h1 class="name">{{ f.name }} <span class="cost">{{ f.mana_cost | symbols }}</span></h1>
+        <p class="type">{{ f.type_line }}</p>
+        <div class="rules">{{ f.oracle_text | rules }}</div>
+        {{ stats(f) }}
+      </section>
+      {% endfor %}
+    {% else %}
+      <section class="face">
+        <h1 class="name">{{ card.name }} <span class="cost">{{ card.mana_cost | symbols }}</span></h1>
+        <p class="type">{{ card.type_line }}</p>
+        <div class="rules">{{ card.oracle_text | rules }}</div>
+        {{ stats(card) }}
+      </section>
+    {% endif %}
+
+    <p class="small">Mana value {{ card.cmc | round(1) | replace('.0', '') }}
+      {% if card.roles %} · {% for r, label in ROLE_LABELS.items() if r in card.roles %}<span class="chip">{{ label }}</span> {% endfor %}{% endif %}
+      {% if card.game_changer %}<span class="chip warn">Game Changer</span>{% endif %}
+    </p>
+
+    <h2>Formats</h2>
+    <ul class="legal">
+      {% for key, label in SHOWN_FORMATS.items() %}
+      {% set st = card.legality(key) %}
+      <li class="{{ st }}"><span>{{ label }}</span><b>{{ {'legal':'Legal','not_legal':'Not legal','banned':'Banned','restricted':'Restricted'}.get(st, st) }}</b></li>
+      {% endfor %}
+    </ul>
+
+    {% if card.prices %}
+    <h2>Price</h2>
+    <p class="prices">
+      {% if card.prices.usd %}<span>${{ card.prices.usd }}</span>{% endif %}
+      {% if card.prices.usd_foil %}<span>${{ card.prices.usd_foil }} foil</span>{% endif %}
+      {% if card.prices.eur %}<span>€{{ card.prices.eur }}</span>{% endif %}
+      {% if card.prices.tix %}<span>{{ card.prices.tix }} tix</span>{% endif %}
+    </p>
+    <p class="small">Prices for the {{ card.set_name }} printing, from Scryfall's last update.</p>
+    {% endif %}
+
+    <p class="small">{{ card.set_name }} ({{ card.set_code | upper }}) · {{ card.rarity | capitalize }}{% if card.artist %} · Art by {{ card.artist }}{% endif %}</p>
+    {% if card.scryfall_uri %}<p><a href="{{ card.scryfall_uri }}">See it on Scryfall</a></p>{% endif %}
+    {% if card.tags %}
+    <details class="tags"><summary>Tagger tags ({{ card.tags | length }})</summary>
+      <p>{% for t in card.tags %}<span class="chip">{{ t }}</span> {% endfor %}</p>
+    </details>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}
