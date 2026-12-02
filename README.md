@@ -103,3 +103,7 @@ Every page shows real Magic art, always with the card's name and artist, linked 
 Each page has the art twice: blurred and dark across the whole window, and sharp in a banner at no more than its real width, so it never looks stretched. Art and card pictures come from Scryfall; the art is by the artists credited on each page, © Wizards of the Coast.
 
 Headings use [Cinzel](https://github.com/NDISCOVER/Cinzel) by Natanael Gama, under the SIL Open Font License 1.1 (`mtgdecklab/static/fonts/OFL.txt`), served from this site. Body text uses the device's own font. Panel textures are drawn in CSS; mana symbols are Scryfall's SVGs.
+
+## Public link
+
+Anyone can use the site at https://nigabyte.tail201782.ts.net:10000 (Tailscale Funnel to the `mtg-deck-lab-web` service on 100.112.58.1:8768). It works while the PC is on. Turn it off with `tailscale funnel --https=10000 off`; check it with `tailscale funnel status`.
