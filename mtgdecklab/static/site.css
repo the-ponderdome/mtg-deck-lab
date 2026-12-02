@@ -251,3 +251,25 @@ h2.group span { color: var(--dim); font-weight: 400; }
   h1 { font-size: 1.35rem; }
   textarea { font-size: 1rem; }
 }
+
+/* Home page banner: one wide piece of land art. */
+.hero {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: clamp(170px, 32vw, 300px);
+  margin: 0 0 1rem;
+  padding: 1.2rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background:
+    linear-gradient(to top, rgba(20, 22, 27, .92), rgba(20, 22, 27, .15) 65%),
+    url("https://cards.scryfall.io/art_crop/front/8/8/88231c0d-0cc8-44ec-bf95-81d1710ac141.jpg?1783926795") center 40% / cover,
+    var(--panel);
+}
+.hero h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0; text-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
+.hero p { margin: .2rem 0 0; color: var(--text); text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+.hero-credit {
+  position: absolute; top: .5rem; right: .7rem;
+  font-size: .75rem; color: rgba(232, 233, 236, .85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .9);
+}

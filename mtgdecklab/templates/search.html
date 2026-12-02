@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 {% block body %}
 {% set filtered = q.text or q.colors or q.type or q.mv or q.format %}
+{% if not q.name and not filtered %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Nice Deck</h1>
+    <p>Find any Magic card. Check any deck.</p>
+  </div>
+  <a class="hero-credit" href="/?q=Misty+Rainforest">Misty Rainforest, art by Shelly Wan</a>
+</section>
+{% endif %}
 <form id="search" class="search" action="/" method="get" autocomplete="off">
   <div class="searchbar">
     <input type="search" name="q" value="{{ q.name }}" placeholder="Search card names" aria-label="Card name"
