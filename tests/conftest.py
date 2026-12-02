@@ -1,6 +1,13 @@
+import os
+import tempfile
 from pathlib import Path
 
 import pytest
+
+# Tests never reach EDHREC or Commander Spellbook (the cache tests fake the network),
+# and never read the real cache.
+os.environ["MTG_OFFLINE"] = "1"
+os.environ["MTG_DATA_DIR"] = tempfile.mkdtemp(prefix="mtg-test-")
 
 from mtgdecklab import db
 from mtgdecklab.refresh import build_db

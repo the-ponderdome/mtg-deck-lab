@@ -190,6 +190,39 @@ h2.group { margin: 1.6rem 0 .6rem; }
 h2.group span { color: var(--dim); font-weight: 400; }
 .grid.deck { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 
+/* synergy */
+.synergy { margin-top: .8rem; }
+.box.score { display: flex; gap: 1.2rem; align-items: flex-start; }
+.dial {
+  flex: none; width: 6.5rem; height: 6.5rem; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: .45rem solid var(--dim); background: var(--panel2);
+}
+.dial b { font-size: 2.2rem; line-height: 1; }
+.dial span { font-size: .8rem; color: var(--dim); }
+.very-tight .dial { border-color: var(--good); }
+.solid .dial { border-color: #9fcf6b; }
+.loose .dial { border-color: var(--warn); }
+.scattered .dial { border-color: var(--bad); }
+.why { min-width: 0; flex: 1; }
+.why h2 { margin-bottom: .3rem; }
+.plans { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .4rem; }
+.updown { list-style: none; padding: 0; margin: 0; }
+.updown li { position: relative; padding: .15rem 0 .15rem 1.3rem; }
+.updown li::before { position: absolute; left: 0; font-weight: 700; }
+.updown .up::before { content: "+"; color: var(--good); }
+.updown .down::before { content: "−"; color: var(--bad); }
+.pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: .8rem; }
+.pair { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem; }
+.pair p { margin: .6rem 0 0; font-size: .92rem; }
+.pair-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.pair-pics.n4 { grid-template-columns: repeat(4, 1fr); }
+.grid.fb { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: start; }
+.grid.fb figure { margin: 0; }
+.grid.fb figcaption { font-size: .85rem; line-height: 1.35; color: var(--text); padding: .4rem .1rem 0; }
+.note { color: var(--warn); margin-top: 1rem; }
+.credits { margin-top: 1rem; }
+
 @media (max-width: 760px) {
   .card-page, .card-page:has(.pics.two) { grid-template-columns: 1fr; gap: 1rem; }
   .pics { max-width: 420px; margin: 0 auto; width: 100%; }
@@ -201,6 +234,12 @@ h2.group span { color: var(--dim); font-weight: 400; }
   .brand { font-size: .95rem; }
   .grid { grid-template-columns: repeat(3, 1fr); gap: .45rem; }
   .grid.deck { grid-template-columns: repeat(3, 1fr); }
+  .grid.fb { grid-template-columns: repeat(2, 1fr); gap: .7rem .55rem; }
+  .grid.fb figcaption { font-size: .8rem; }
+  .pairs { grid-template-columns: 1fr; }
+  .box.score { gap: .8rem; }
+  .dial { width: 4.8rem; height: 4.8rem; border-width: .35rem; }
+  .dial b { font-size: 1.6rem; }
   .tile .qty { font-size: .8rem; padding: 0 .4rem; }
   .filter-grid { grid-template-columns: 1fr 1fr; }
   .filter-grid label.wide, .colors { grid-column: span 2; }

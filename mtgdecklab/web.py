@@ -8,6 +8,7 @@ from markupsafe import Markup, escape
 
 from . import config, db
 from .deck.analyze import FORMATS, ROLE_LABELS, analyze
+from .deck.feedback import deck_synergy
 from .deck.load import load_deck
 from .util import CARD_TYPES, COLOR_NAMES, DECK_FORMATS, SHOWN_FORMATS
 
@@ -135,10 +136,12 @@ def create_app(db_path=None) -> Flask:
             fmt = "commander"
         text = form.get("deck", "")[:MAX_DECK_TEXT]
         commander = form.get("commander", "").strip()[:300]
-        report = None
+        report = synergy = None
         if text.strip():
-            report = analyze(load_deck(con(), text, fmt, commander if fmt == "commander" else ""))
-        return render_template("deck.html", fmt=fmt, text=text, commander=commander, report=report)
+            deck = load_deck(con(), text, fmt, commander if fmt == "commander" else "")
+            report = analyze(deck)
+            synergy = deck_synergy(con(), deck)
+        return render_template("deck.html", fmt=fmt, text=text, commander=commander, report=report, synergy=synergy)
 
     @app.errorhandler(404)
     def not_found(_err):

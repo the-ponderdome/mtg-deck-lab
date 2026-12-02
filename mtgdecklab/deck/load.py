@@ -18,7 +18,7 @@ def load_deck(con, text: str, fmt: str, commander: str = "") -> Deck:
     picked = commander_names(commander)
     names = [e.name for e in parsed.entries] + picked
     ids = db.find_ids_by_names(con, names)
-    cards = db.cards_by_ids(con, ids.values())
+    cards = db.cards_by_ids(con, ids.values(), with_tags=True)
 
     counts: dict[tuple[int, str], int] = {}
     unknown: dict[tuple[str, str], Unknown] = {}

@@ -1,0 +1,64 @@
+{# Synergy feedback: score, cards that work together, weak cards, cards to add. #}
+{% set s = synergy %}
+{% macro pic(card, cls="") -%}
+<a class="tile {{ cls }}" href="/card/{{ card.oracle_id }}" title="{{ card.name }}">
+  {% if card.image_normal %}<img src="{{ card.image_normal }}" alt="{{ card.name }}" loading="lazy" width="488" height="680">
+  {% else %}<span class="noimg">{{ card.name }}</span>{% endif %}
+</a>
+{%- endmacro %}
+<section class="synergy" id="synergy">
+  <div class="box score {{ s.verdict | lower | replace(' ', '-') }}">
+    <div class="dial" role="img" aria-label="Synergy {{ s.score }} out of 100">
+      <b>{{ s.score }}</b><span>/100</span>
+    </div>
+    <div class="why">
+      <h2>Synergy: {{ s.verdict }}</h2>
+      {% if s.themes %}
+      <p class="plans">{% for p in s.themes %}<span class="chip">{{ p.label[:1] | upper }}{{ p.label[1:] }}</span>{% endfor %}</p>
+      {% endif %}
+      <ul class="updown">
+        {% for line in s.ups %}<li class="up">{{ line }}</li>{% endfor %}
+        {% for line in s.downs %}<li class="down">{{ line }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="group">Works well together <span>{{ s.pairs | length }}</span></h2>
+  {% if s.pairs %}
+  <div class="pairs">
+    {% for p in s.pairs %}
+    <div class="pair">
+      <div class="pair-pics n{{ p.cards | length }}">{% for c in p.cards %}{{ pic(c) }}{% endfor %}</div>
+      <p>{% if p.title %}<b>{{ p.title }}.</b> {% endif %}{{ p.reason }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="small">No strong pairs found. Cards that feed and reward each other show up here.</p>
+  {% endif %}
+
+  <h2 class="group">Weak in this deck <span>{{ s.weak | length }}</span></h2>
+  {% if s.weak %}
+  <div class="grid fb">
+    {% for w in s.weak %}
+    <figure>{{ pic(w.card) }}<figcaption>{{ w.reason }}</figcaption></figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="small">Nothing stands out as weak: every spell feeds a plan or does a job.</p>
+  {% endif %}
+
+  <h2 class="group">Try adding <span>{{ s.suggestions | length }}</span></h2>
+  {% if s.suggestions %}
+  <div class="grid fb">
+    {% for g in s.suggestions %}
+    <figure>{{ pic(g.card) }}<figcaption>{{ g.reason }}</figcaption></figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="small">No suggestions this time.</p>
+  {% endif %}
+
+  {% for note in s.notes %}<p class="small note">{{ note }}</p>{% endfor %}
+  <p class="small credits">Read from the cards' rules text and Scryfall's community tags{% if deck.rules.commander %}, play rates from <a href="https://edhrec.com">EDHREC</a>{% endif %} and combos from <a href="https://commanderspellbook.com">Commander Spellbook</a>.</p>
+</section>

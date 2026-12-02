@@ -282,3 +282,25 @@ def name_complete(con, prefix: str, limit: int = 8) -> list[str]:
     """Card names for an autocomplete box."""
     res = search(con, SearchQuery(name=prefix, per_page=limit))
     return [c.name for c in res.cards]
+
+
+def candidate_ids(con, fmt: str, colors: str, words=(), limit: int = 1500) -> list[int]:
+    """Popular nonland cards legal in a format and inside the given colors.
+
+    With `words`, only cards whose type line or rules text holds one of them
+    (for creature types: "Zombie" finds Zombies and cards that care about them).
+    """
+    mask = sum(COLOR_BITS[c] for c in set(colors) if c in COLOR_BITS)
+    where = [
+        "c.hidden = 0", "c.main_type != 'Land'", "(c.identity & ?) = 0",
+        "c.id IN (SELECT card_id FROM legality WHERE format = ? AND status IN ('legal', 'restricted'))",
+    ]
+    params: list = [31 & ~mask, fmt]
+    if words:
+        where.append("(" + " OR ".join("(c.type_line LIKE ? OR c.oracle_text LIKE ?)" for _ in words) + ")")
+        for w in words:
+            params += [f"%{w}%", f"%{w}%"]
+    rows = con.execute(
+        f"SELECT c.id FROM cards c WHERE {' AND '.join(where)} ORDER BY {RANK_ORDER} LIMIT ?", [*params, limit]
+    )
+    return [r[0] for r in rows]

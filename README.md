@@ -12,6 +12,11 @@ Card data comes from Scryfall (https://scryfall.com). Not made by or endorsed by
   - rule problems: banned or not legal cards, deck size, too many copies, cards outside the commander's colors, commander and partner rules,
   - a mana curve, color symbols against land sources, land count against the usual range,
   - counts of ramp, card draw, removal, board wipes, counterspells and tutors (from Scryfall's community card tags),
+  - **synergy feedback**, as card pictures with a short reason each:
+    - a synergy score from 0 to 100 with what pulls it up and down,
+    - cards that work well together: known combos, a commander and the cards that feed it, payoffs with the cards that feed them, tribes, and cards made for each other,
+    - weak cards: cards that don't feed or use the deck's plans, cost too much for the deck's curve, need more of a color than the lands make, or (Commander) that few decks with this commander play,
+    - cards to add, each with the reason it fits.
   - the deck as card pictures grouped by type.
 
 Deck lists can be plain (`1 Sol Ring`, `1x Sol Ring`, `4 Lightning Bolt (2X2) 117`) or exports from Arena, Moxfield, Archidekt and MTGGoldfish, with `Commander`, `Deck`, `Sideboard`, `Companion` and `Maybeboard` sections. For Commander, mark the commander with a `Commander` line, type it in the Commander box, or pick it from the buttons the checker shows.
@@ -25,6 +30,7 @@ Needs [uv](https://docs.astral.sh/uv/). All settings come from environment varia
 | `MTG_DATA_DIR` | `./data` | where the card database lives |
 | `MTG_HOST` | `127.0.0.1` | address the site listens on |
 | `MTG_PORT` | `8768` | port the site listens on |
+| `MTG_OFFLINE` | off | set to `1` to never ask EDHREC or Commander Spellbook |
 
 On the home server use `MTG_DATA_DIR=/mnt/storage/mtg-deck-lab`.
 
@@ -56,7 +62,7 @@ Then open http://127.0.0.1:8768. To reach it from a phone on the same network, s
 uv run pytest
 ```
 
-The tests build a small database from real Scryfall records in `tests/fixtures`, so they need no network.
+The tests build a small database from real Scryfall records in `tests/fixtures`, so they need no network. They run with `MTG_OFFLINE=1` and their own data folder.
 
 ## How it is built
 
@@ -68,3 +74,19 @@ The tests build a small database from real Scryfall records in `tests/fixtures`,
 - `mtgdecklab/deck/load.py`: turns the text into cards from the database.
 - `mtgdecklab/deck/analyze.py`: format rules and stats. Each check is a function in `CHECKS`; new kinds of feedback go there.
 - Deck roles (ramp, draw and so on) come from Scryfall Tagger tags, worked out at build time in `ROLES` in `refresh.py`. All card tags are kept in the `tags` table for later use.
+
+### Synergy feedback
+
+No AI model and no paid service: the feedback comes from card data and rules.
+
+- `mtgdecklab/deck/themes.py` reads what each card does for a plan from its rules text, with Tagger tags to catch what the patterns miss. A *feature* is one thing a card does ("makes creature tokens", "pays off whenever a creature dies"). A *theme* joins enablers and payoffs: tokens, sacrifice, +1/+1 counters, graveyard, instants and sorceries, lifegain, artifacts, enchantments, landfall, enter-the-battlefield effects, Auras and Equipment, poison, planeswalkers, energy and burn. Tribes come from creature types and cards that name them. To teach it a new plan, add features to `FEATURES` and a `Theme` to `THEMES`.
+- `mtgdecklab/deck/synergy.py` holds the scoring, all of it pure functions with tests in `tests/test_synergy.py`:
+  - A theme is one of the deck's plans when it has enough enablers *and* payoffs (fewer when the commander is part of it). 60-card decks that are mostly answers and card draw get a "control" plan.
+  - Every spell gets a status: on plan (has a partner on the other side of a plan, names another card's type or name, or is the commander), combo piece, known EDHREC pick, a role card (ramp, draw, removal, wipes, counters, tutors, disruption), a cheap threat in a fast deck, or off plan.
+  - Weak cards: off plan (and, in Commander with EDHREC data, rarely played with this commander), too expensive for the curve (cards with delve, convoke and other discounts are left alone), or hard to cast with the lands' colors. Price and rarity are never used.
+  - The score is a weighted mix of parts, each 0 to 1: plan (35), focus (20), commander fit (15, Commander), EDHREC play rates (20, Commander), copies (10, 60-card), curve (5) and mana (5). Parts without data are left out. Known combos add up to 6; each weak off-plan card takes off 1.5 (at most 15). 80+ reads "Very tight", 65+ "Solid", 50+ "Loose", below that "Scattered".
+  - Suggestions come from EDHREC's cards for the commander, the missing piece of combos one card away, and popular cards in the deck's colors and format that feed its plans. Without EDHREC, popularity is Scryfall's `edhrec_rank`.
+- `mtgdecklab/deck/feedback.py` gathers what the scoring needs: outside data and candidate cards from the database.
+- `mtgdecklab/outside.py` is the only way out to other sites. Answers are cached in `MTG_DATA_DIR/cache` (EDHREC for 7 days, Spellbook for 14), requests to one site are at least a second apart, a site that fails is skipped for 10 minutes, and an old cached answer is used when a fresh one can't be had. When a site can't be reached the page says so and shows the rest.
+  - EDHREC (`mtgdecklab/deck/edhrec.py`): one commander page per deck (`json.edhrec.com/pages/commanders/<slug>.json`; partner pairs try both orders) for each card's play rate and synergy with that commander. Card pages aren't needed: a card's overall popularity is already in the database.
+  - Commander Spellbook (`mtgdecklab/deck/spellbook.py`): one `find-my-combos` request per deck list, for combos in the deck and combos one card away (legal in the format and inside the deck's colors).
