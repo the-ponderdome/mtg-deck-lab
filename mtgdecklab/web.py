@@ -7,6 +7,7 @@ from flask import Flask, abort, g, jsonify, render_template, request
 from markupsafe import Markup, escape
 
 from . import config, db
+from .art import Gallery, card_art, deck_art
 from .deck.analyze import FORMATS, ROLE_LABELS, analyze
 from .deck.feedback import deck_synergy
 from .deck.load import load_deck
@@ -23,6 +24,8 @@ def create_app(db_path=None) -> Flask:
     app = Flask(__name__)
     app.config["DB_PATH"] = db_path or config.db_path()
     app.config["MAX_CONTENT_LENGTH"] = 512 * 1024
+    gallery = Gallery(app.config["DB_PATH"])
+    gallery.scenes()  # look the scenic art up now, not on the first visit
 
     def con():
         if "con" not in g:
@@ -59,6 +62,17 @@ def create_app(db_path=None) -> Flask:
     def rules(text):
         paras = [symbols(p) for p in (text or "").split("\n") if p.strip()]
         return Markup("").join(Markup("<p>{}</p>").format(p) for p in paras)
+
+    @app.template_filter("frame")
+    def frame(colors):
+        """CSS for a card-frame accent in these colors: one or two mana colors, gold for more, grey for none."""
+        cs = [c for c in "WUBRG" if c in (colors or "")]
+        if not cs:
+            return "var(--mana-c)"
+        if len(cs) > 2:
+            return "var(--mana-m)"
+        a, b = cs[0].lower(), cs[-1].lower()
+        return f"linear-gradient(90deg, var(--mana-{a}), var(--mana-{b}))"
 
     @app.context_processor
     def globals_():
@@ -106,6 +120,7 @@ def create_app(db_path=None) -> Flask:
             types=TYPE_CHOICES,
             mvs=MV_CHOICES,
             meta=db.meta(con()),
+            art=gallery.pick(),
         )
 
     @app.get("/results")
@@ -119,7 +134,8 @@ def create_app(db_path=None) -> Flask:
         card = db.card_by_oracle_id(con(), oracle_id)
         if card is None:
             abort(404)
-        return render_template("card.html", card=card)
+        own = card_art(card)
+        return render_template("card.html", card=card, art=own or gallery.pick(), card_backdrop=own is not None)
 
     @app.get("/api/names")
     def api_names():
@@ -137,14 +153,20 @@ def create_app(db_path=None) -> Flask:
         text = form.get("deck", "")[:MAX_DECK_TEXT]
         commander = form.get("commander", "").strip()[:300]
         report = synergy = None
+        art = None
         if text.strip():
             deck = load_deck(con(), text, fmt, commander if fmt == "commander" else "")
             report = analyze(deck)
             synergy = deck_synergy(con(), deck)
-        return render_template("deck.html", fmt=fmt, text=text, commander=commander, report=report, synergy=synergy)
+            art = deck_art(gallery, deck, report)
+        return render_template(
+            "deck.html", fmt=fmt, text=text, commander=commander, report=report, synergy=synergy,
+            art=art or gallery.pick(),
+        )
 
     @app.errorhandler(404)
     def not_found(_err):
-        return render_template("message.html", title="Not found", message="That page does not exist."), 404
+        page = render_template("message.html", title="Not found", message="That page does not exist.", art=gallery.pick())
+        return page, 404
 
     return app

@@ -68,6 +68,7 @@ The tests build a small database from real Scryfall records in `tests/fixtures`,
 
 - Python, Flask for pages, Waitress as the web server, SQLite with full-text search. Pages are rendered on the server; a little plain JavaScript adds search-as-you-type and deck page helpers.
 - Card pictures and mana symbols load straight from Scryfall's image servers; nothing is downloaded or stored here.
+- `mtgdecklab/art.py`: the art behind each page (see below).
 - `mtgdecklab/refresh.py`: download and database build (streams the big card file instead of loading it whole).
 - `mtgdecklab/db.py`: search, name lookup and typo matching.
 - `mtgdecklab/deck/parse.py`: reads pasted deck text.
@@ -90,3 +91,15 @@ No AI model and no paid service: the feedback comes from card data and rules.
 - `mtgdecklab/outside.py` is the only way out to other sites. Answers are cached in `MTG_DATA_DIR/cache` (EDHREC for 7 days, Spellbook for 14), requests to one site are at least a second apart, a site that fails is skipped for 10 minutes, and an old cached answer is used when a fresh one can't be had. When a site can't be reached the page says so and shows the rest.
   - EDHREC (`mtgdecklab/deck/edhrec.py`): one commander page per deck (`json.edhrec.com/pages/commanders/<slug>.json`; partner pairs try both orders) for each card's play rate and synergy with that commander. Card pages aren't needed: a card's overall popularity is already in the database.
   - Commander Spellbook (`mtgdecklab/deck/spellbook.py`): one `find-my-combos` request per deck list, for combos in the deck and combos one card away (legal in the format and inside the deck's colors).
+
+## Art and fonts
+
+Every page shows real Magic art, always with the card's name and artist, linked to its card page. The pictures are Scryfall's `art_crop` images (the art without the card frame, about 626 px wide), worked out from each card's picture link by `Card.art_crop`.
+
+- **Home, search, deck check before a check, not found**: a random land from `SCENES` in `mtgdecklab/art.py`, a short hand-picked list of scenic lands with at least one per color plus a few colorless landscapes. A new one is picked on every visit. The names are looked up in the card database when the site starts (and again after a refresh); a name that isn't there is skipped.
+- **Card pages**: the card's own art, blurred and darkened behind the details.
+- **Deck check after a check**: the commander's art, or for decks without one a scene in the deck's main color (the color with the most mana symbols).
+
+Each page has the art twice: blurred and dark across the whole window, and sharp in a banner at no more than its real width, so it never looks stretched. Art and card pictures come from Scryfall; the art is by the artists credited on each page, © Wizards of the Coast.
+
+Headings use [Cinzel](https://github.com/NDISCOVER/Cinzel) by Natanael Gama, under the SIL Open Font License 1.1 (`mtgdecklab/static/fonts/OFL.txt`), served from this site. Body text uses the device's own font. Panel textures are drawn in CSS; mana symbols are Scryfall's SVGs.

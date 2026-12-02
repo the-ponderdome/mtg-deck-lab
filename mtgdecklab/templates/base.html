@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14161b">
+<meta name="theme-color" content="#0f0e13">
 <title>{% block title %}Nice Deck{% endblock %}</title>
+<link rel="preload" href="{{ url_for('static', filename='fonts/cinzel-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
 </head>
 <body>
+{% if art %}<div class="backdrop{{ ' card-art' if card_backdrop }}" style="--art: url('{{ art.url }}')" aria-hidden="true"></div>{% endif %}
 <header class="top">
-  <a class="brand" href="/">Nice Deck</a>
+  <a class="brand" href="/"><span class="gem" aria-hidden="true"></span><span class="brand-name">Nice Deck</span></a>
   <nav>
     <a href="/" class="{{ 'on' if request.path == '/' }}">Cards</a>
     <a href="/deck" class="{{ 'on' if request.path == '/deck' }}">Deck check</a>
@@ -20,8 +22,9 @@
 {% block body %}{% endblock %}
 </main>
 <footer>
-  Card data and pictures from <a href="https://scryfall.com">Scryfall</a>.
-  Not made by or endorsed by Wizards of the Coast.
+  {% if art %}<p>Background: <a href="/card/{{ art.oracle_id }}">{{ art.name }}</a>, art by {{ art.artist }}.</p>{% endif %}
+  <p>Card data and pictures from <a href="https://scryfall.com">Scryfall</a>.
+  Not made by or endorsed by Wizards of the Coast.</p>
 </footer>
 <script src="{{ url_for('static', filename='site.js') }}" defer></script>
 </body>

@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% from "_art.html" import scene %}
 {% block title %}{{ title }} · Nice Deck{% endblock %}
 {% block body %}
+{% call scene(art, "message") %}
 <h1>{{ title }}</h1>
 <p>{{ message }}</p>
-<p><a href="/">Back to card search</a></p>
+<p><a class="button" href="/">Back to card search</a></p>
+{% endcall %}
 {% endblock %}

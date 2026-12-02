@@ -109,6 +109,13 @@ class Card:
         return "Background" in self.front_type
 
     @property
+    def art_crop(self) -> str | None:
+        """Scryfall's picture of just the art (front face), about 626 px wide."""
+        if not self.image_normal or "/normal/" not in self.image_normal:
+            return None
+        return self.image_normal.replace("/normal/", "/art_crop/", 1)
+
+    @property
     def price(self) -> str | None:
         return self.prices.get("usd") or self.prices.get("usd_foil") or self.prices.get("usd_etched")
 

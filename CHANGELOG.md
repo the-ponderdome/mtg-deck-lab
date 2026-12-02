@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- The home page has a big banner with Magic land art (Misty Rainforest by Shelly Wan).
+- Every page now has Magic art behind it, each credited with the card name and artist: a scenic land picked from a hand-made list (one per color plus a few landscapes) on the home, search, deck check and not-found pages, the card's own art on card pages, and the commander's art (or a land in the deck's main color) once a deck is checked.
+- New look: Cinzel headings, card-frame panels with mana-color edges, gold buttons and format pills, and art banners that stay sharp on wide screens and fit an iPhone.
 - Deck check synergy feedback, for Commander and 60-card formats: a synergy score from 0 to 100 with what pulls it up and down, cards that work well together (combos, commander pairs, payoffs with the cards that feed them, tribes), weak cards with one plain reason each, and cards to add with the reason they fit. All shown as card pictures.
 - Commander decks are compared with EDHREC play rates for the commander, and combos come from Commander Spellbook. Both are cached on disk; when a site can't be reached the page says so and shows the rest.
 - The site is now called Nice Deck.

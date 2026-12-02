@@ -1,0 +1,10 @@
+{# A banner of Magic art: the art blurred across the width, the art itself sharp
+   at about its real size on the right, the page's own text on top, and the
+   card name and artist in the corner. #}
+{% macro scene(art, cls="") -%}
+<section class="scene {{ cls }}"{% if art %} style="--art: url('{{ art.url }}'); --frame: {{ art.colors | frame }}"{% endif %}>
+  {% if art %}<img class="scene-art" src="{{ art.url }}" alt="" width="626" height="457" decoding="async">{% endif %}
+  <div class="scene-text">{{ caller() }}</div>
+  {% if art %}<a class="credit" href="/card/{{ art.oracle_id }}"><b>{{ art.name }}</b> · art by {{ art.artist }}</a>{% endif %}
+</section>
+{%- endmacro %}

@@ -1,6 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Deck check · Nice Deck{% endblock %}
+{% from "_art.html" import scene %}
 {% block body %}
+{% call scene(art, "compact") %}
+<h1>Deck check</h1>
+{% if report and report.deck.commanders %}
+<p>{{ report.deck.commanders | map(attribute='card.name') | join(' + ') }}{% for c in report.deck.identity %} <img class="sym" src="https://svgs.scryfall.io/card-symbols/{{ c }}.svg" alt="{{ COLOR_NAMES[c] }}">{% endfor %}</p>
+{% elif report %}
+<p>{{ DECK_FORMATS[report.deck.format] }} deck{% for row in report.colors if row.color != 'C' and row.pips %} <img class="sym" src="https://svgs.scryfall.io/card-symbols/{{ row.color }}.svg" alt="{{ row.name }}">{% endfor %}</p>
+{% else %}
+<p>Paste a deck, pick its format, and see what works.</p>
+{% endif %}
+{% endcall %}
 <form id="deckform" class="deckform" action="/deck" method="post">
   <fieldset class="formats">
     <legend>Format</legend>

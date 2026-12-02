@@ -20,7 +20,7 @@
   <div class="facts">
     {% if card.faces %}
       {% for f in card.faces %}
-      <section class="face">
+      <section class="face" style="--frame: {{ (f.colors if f.colors is not none else card.colors) | frame }}">
         <h1 class="name">{{ f.name }} <span class="cost">{{ f.mana_cost | symbols }}</span></h1>
         <p class="type">{{ f.type_line }}</p>
         <div class="rules">{{ f.oracle_text | rules }}</div>
@@ -28,7 +28,7 @@
       </section>
       {% endfor %}
     {% else %}
-      <section class="face">
+      <section class="face" style="--frame: {{ (card.colors or card.identity) | frame }}">
         <h1 class="name">{{ card.name }} <span class="cost">{{ card.mana_cost | symbols }}</span></h1>
         <p class="type">{{ card.type_line }}</p>
         <div class="rules">{{ card.oracle_text | rules }}</div>

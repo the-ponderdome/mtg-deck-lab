@@ -1,14 +1,12 @@
 {% extends "base.html" %}
+{% from "_art.html" import scene %}
 {% block body %}
 {% set filtered = q.text or q.colors or q.type or q.mv or q.format %}
 {% if not q.name and not filtered %}
-<section class="hero">
-  <div class="hero-text">
-    <h1>Nice Deck</h1>
-    <p>Find any Magic card. Check any deck.</p>
-  </div>
-  <a class="hero-credit" href="/?q=Misty+Rainforest">Misty Rainforest, art by Shelly Wan</a>
-</section>
+{% call scene(art, "hero") %}
+<h1>Nice Deck</h1>
+<p>Find any Magic card. Check any deck.</p>
+{% endcall %}
 {% endif %}
 <form id="search" class="search" action="/" method="get" autocomplete="off">
   <div class="searchbar">
@@ -23,7 +21,7 @@
         <legend>Color</legend>
         <div class="color-picks">
         {% for c in "WUBRGC" %}
-          <label class="color-pick" title="{{ COLOR_NAMES[c] }}">
+          <label class="color-pick m{{ c }}" title="{{ COLOR_NAMES[c] }}">
             <input type="checkbox" name="c" value="{{ c }}" {{ 'checked' if c in q.colors }}>
             <img src="https://svgs.scryfall.io/card-symbols/{{ c }}.svg" alt="{{ COLOR_NAMES[c] }}">
           </label>
