@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ card.name }} · Let Me Check That Deck{% endblock %}
+{% block title %}{{ card.name }} · Nice Deck{% endblock %}
 {% macro stats(f) -%}
   {% if f.power is not none and f.toughness is not none %}<p class="pt">{{ f.power }}/{{ f.toughness }}</p>{% endif %}
   {% if f.loyalty %}<p class="pt">Loyalty {{ f.loyalty }}</p>{% endif %}

@@ -1,4 +1,4 @@
-// Let Me Check That Deck: a little plain JavaScript on top of server-rendered pages.
+// Nice Deck: a little plain JavaScript on top of server-rendered pages.
 (function () {
   "use strict";
 

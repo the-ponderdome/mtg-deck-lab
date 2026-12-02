@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The site is now called Let Me Check That Deck.
+- The site is now called Nice Deck.
 - New project: a Magic: The Gathering card site with a deck checker.
 - Card search: every card from Scryfall, searched by name as you type, with typo-friendly matches and filters for color, type, mana value, format and rules text. Results show as card pictures.
 - Card pages: big picture (both faces for double-faced cards), mana cost, type, rules text, power/toughness or loyalty, legality in 14 formats, price, and role tags.
