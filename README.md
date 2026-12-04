@@ -32,7 +32,7 @@ Needs [uv](https://docs.astral.sh/uv/). All settings come from environment varia
 | `MTG_PORT` | `8768` | port the site listens on |
 | `MTG_OFFLINE` | off | set to `1` to never ask EDHREC or Commander Spellbook |
 
-On the home server use `MTG_DATA_DIR=/mnt/storage/mtg-deck-lab`.
+On the home server use `MTG_DATA_DIR=/mnt/games/mtg-deck-lab`.
 
 ### Get the card data
 
@@ -43,7 +43,7 @@ uv run mtg-refresh
 This downloads Scryfall's `oracle_cards` and `oracle_tags` bulk files (about 32 MB together), builds `cards.db` (about 110 MB) in `MTG_DATA_DIR`, and deletes the downloads. It takes under a minute. The new database replaces the old one in one step, so you can refresh while the site runs. Scryfall updates its bulk files once a day; refreshing once a week is plenty, for example with a cron line:
 
 ```cron
-0 5 * * 1  cd /path/to/mtg-deck-lab && MTG_DATA_DIR=/mnt/storage/mtg-deck-lab uv run mtg-refresh
+0 5 * * 1  cd /path/to/mtg-deck-lab && MTG_DATA_DIR=/mnt/games/mtg-deck-lab uv run mtg-refresh
 ```
 
 `uv run mtg-refresh --cards FILE --tags FILE` builds from files you already have, and `--keep` keeps the downloads.
